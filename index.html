@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulasi Kata Sandi Aman - IFP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.5); }
+      50% { box-shadow: 0 0 30px rgba(59, 130, 246, 0.8); }
+    }
+    
+    .password-input {
+      transition: all 0.3s ease;
+    }
+    
+    .criteria-item {
+      transition: all 0.3s ease;
+    }
+    
+    .strength-bar {
+      transition: width 0.5s ease, background-color 0.5s ease;
+    }
+    
+    .feedback-card {
+      transition: all 0.4s ease;
+      animation: slideIn 0.5s ease-out;
+    }
+    
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .checkmark {
+      transition: all 0.3s ease;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full m-0 p-0">
+  <div id="app-container" class="h-full w-full flex flex-col" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"><!-- Header -->
+   <div class="px-8 py-6" style="background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px);">
+    <h1 id="main-title" class="text-white font-bold mb-2" style="font-size: 2.25rem; text-align: center; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">🔐 Simulasi Kata Sandi Aman</h1>
+    <p id="subtitle" class="text-white text-center" style="font-size: 1.125rem; opacity: 0.95;">Pelajari cara membuat kata sandi yang kuat dan aman</p>
+   </div><!-- Main Content -->
+   <div class="flex-1 px-8 py-6 overflow-auto">
+    <div class="max-w-6xl mx-auto"><!-- Instruction Card -->
+     <div class="mb-6 p-5 rounded-xl" style="background: rgba(255, 255, 255, 0.95); box-shadow: 0 8px 32px rgba(0,0,0,0.1);">
+      <p id="instruction-text" class="text-gray-700 text-center font-medium" style="font-size: 1.125rem;">💡 Masukkan kata sandi di bawah ini dan lihat tingkat keamanannya secara real-time!</p>
+     </div>
+     <div class="grid grid-cols-2 gap-6"><!-- Left Column: Input & Strength -->
+      <div class="space-y-6"><!-- Password Input Card -->
+       <div class="p-6 rounded-xl" style="background: rgba(255, 255, 255, 0.95); box-shadow: 0 8px 32px rgba(0,0,0,0.1);"><label for="password-input" class="block text-gray-700 font-bold mb-3" style="font-size: 1.25rem;"> Masukkan Kata Sandi: </label>
+        <div class="relative"><input type="text" id="password-input" class="password-input w-full px-4 py-3 border-2 rounded-lg focus:outline-none text-gray-800" style="font-size: 1.125rem; border-color: #cbd5e0; font-family: monospace;" placeholder="Ketik kata sandi di sini..." autocomplete="off"> <button id="toggle-visibility" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-2xl" style="background: none; border: none; cursor: pointer;"> 👁️ </button>
+        </div>
+        <div class="mt-4">
+         <div class="flex justify-between items-center mb-2"><span class="text-gray-600 font-medium" style="font-size: 1rem;">Kekuatan:</span> <span id="strength-label" class="font-bold" style="font-size: 1rem; color: #718096;">Belum Diisi</span>
+         </div>
+         <div class="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+          <div id="strength-bar" class="strength-bar h-full rounded-full" style="width: 0%; background-color: #cbd5e0;"></div>
+         </div>
+        </div>
+       </div><!-- Criteria Card -->
+       <div class="p-6 rounded-xl" style="background: rgba(255, 255, 255, 0.95); box-shadow: 0 8px 32px rgba(0,0,0,0.1);">
+        <h3 class="text-gray-700 font-bold mb-4" style="font-size: 1.25rem;">📋 Kriteria Keamanan:</h3>
+        <div class="space-y-3">
+         <div id="criteria-length" class="criteria-item flex items-center p-3 rounded-lg" style="background: #f7fafc;"><span class="checkmark text-2xl mr-3">⭕</span> <span class="text-gray-700" style="font-size: 1rem;">Minimal 8 karakter</span>
+         </div>
+         <div id="criteria-uppercase" class="criteria-item flex items-center p-3 rounded-lg" style="background: #f7fafc;"><span class="checkmark text-2xl mr-3">⭕</span> <span class="text-gray-700" style="font-size: 1rem;">Mengandung huruf besar (A-Z)</span>
+         </div>
+         <div id="criteria-lowercase" class="criteria-item flex items-center p-3 rounded-lg" style="background: #f7fafc;"><span class="checkmark text-2xl mr-3">⭕</span> <span class="text-gray-700" style="font-size: 1rem;">Mengandung huruf kecil (a-z)</span>
+         </div>
+         <div id="criteria-number" class="criteria-item flex items-center p-3 rounded-lg" style="background: #f7fafc;"><span class="checkmark text-2xl mr-3">⭕</span> <span class="text-gray-700" style="font-size: 1rem;">Mengandung angka (0-9)</span>
+         </div>
+         <div id="criteria-special" class="criteria-item flex items-center p-3 rounded-lg" style="background: #f7fafc;"><span class="checkmark text-2xl mr-3">⭕</span> <span class="text-gray-700" style="font-size: 1rem;">Mengandung simbol (!@#$%^&amp;*)</span>
+         </div>
+        </div>
+       </div>
+      </div><!-- Right Column: Feedback -->
+      <div>
+       <div id="feedback-container" class="p-6 rounded-xl" style="background: rgba(255, 255, 255, 0.95); box-shadow: 0 8px 32px rgba(0,0,0,0.1); min-height: 400px;">
+        <h3 class="text-gray-700 font-bold mb-4" style="font-size: 1.25rem;">💬 Umpan Balik:</h3>
+        <div id="feedback-content" class="text-gray-600 text-center py-8" style="font-size: 1rem;">
+         Mulai mengetik untuk melihat umpan balik keamanan kata sandi Anda...
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      main_title: "🔐 Simulasi Kata Sandi Aman",
+      subtitle: "Pelajari cara membuat kata sandi yang kuat dan aman",
+      instruction_text: "💡 Masukkan kata sandi di bawah ini dan lihat tingkat keamanannya secara real-time!",
+      weak_feedback: "⚠️ Kata Sandi Lemah: Kata sandi ini terlalu sederhana dan mudah ditebak. Risiko kebocoran data sangat tinggi! Hindari menggunakan kata sandi seperti ini untuk akun penting.",
+      medium_feedback: "⚡ Kata Sandi Kuat: Kata sandi ini sudah lebih aman dengan kombinasi karakter yang bervariasi. Namun, masih bisa ditingkatkan dengan menambahkan lebih banyak simbol dan karakter.",
+      strong_feedback: "✅ Kata Sandi Sangat Kuat: Sempurna! Kata sandi ini sangat sulit ditebak dan memberikan perlindungan maksimal untuk informasi pribadi Anda. Ini adalah praktik terbaik dalam keamanan digital!",
+      primary_color: "#667eea",
+      secondary_color: "#764ba2",
+      text_color: "#1a202c",
+      background_color: "#ffffff",
+      accent_color: "#48bb78"
+    };
+
+    let config = { ...defaultConfig };
+
+    const passwordInput = document.getElementById('password-input');
+    const toggleVisibility = document.getElementById('toggle-visibility');
+    const strengthBar = document.getElementById('strength-bar');
+    const strengthLabel = document.getElementById('strength-label');
+    const feedbackContent = document.getElementById('feedback-content');
+    let isPasswordVisible = true;
+
+    function checkCriteria(password) {
+      const criteria = {
+        length: password.length >= 8,
+        uppercase: /[A-Z]/.test(password),
+        lowercase: /[a-z]/.test(password),
+        number: /[0-9]/.test(password),
+        special: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)
+      };
+
+      updateCriteriaDisplay(criteria);
+      return criteria;
+    }
+
+    function updateCriteriaDisplay(criteria) {
+      const criteriaElements = {
+        length: document.getElementById('criteria-length'),
+        uppercase: document.getElementById('criteria-uppercase'),
+        lowercase: document.getElementById('criteria-lowercase'),
+        number: document.getElementById('criteria-number'),
+        special: document.getElementById('criteria-special')
+      };
+
+      for (const [key, element] of Object.entries(criteriaElements)) {
+        const checkmark = element.querySelector('.checkmark');
+        if (criteria[key]) {
+          checkmark.textContent = '✅';
+          element.style.background = '#c6f6d5';
+        } else {
+          checkmark.textContent = '⭕';
+          element.style.background = '#f7fafc';
+        }
+      }
+    }
+
+    function calculateStrength(password, criteria) {
+      if (password.length === 0) {
+        return { level: 0, text: 'Belum Diisi', color: '#cbd5e0', width: '0%' };
+      }
+
+      const metCriteria = Object.values(criteria).filter(v => v).length;
+
+      if (metCriteria <= 2) {
+        return { level: 1, text: 'Lemah', color: '#f56565', width: '33%' };
+      } else if (metCriteria <= 4) {
+        return { level: 2, text: 'Kuat', color: '#ed8936', width: '66%' };
+      } else {
+        return { level: 3, text: 'Sangat Kuat', color: '#48bb78', width: '100%' };
+      }
+    }
+
+    function updateFeedback(level) {
+      const feedbackTexts = {
+        0: '<p class="text-gray-500">Mulai mengetik untuk melihat umpan balik keamanan kata sandi Anda...</p>',
+        1: `<div class="feedback-card p-4 rounded-lg" style="background: #fed7d7; border-left: 4px solid #f56565;">
+              <p class="text-gray-800 font-bold mb-2" style="font-size: 1.125rem;">⚠️ Level 1: Kata Sandi Lemah</p>
+              <p class="text-gray-700" style="font-size: 1rem;">${config.weak_feedback || defaultConfig.weak_feedback}</p>
+              <div class="mt-4 p-3 rounded" style="background: rgba(255,255,255,0.5);">
+                <p class="text-gray-700 font-semibold" style="font-size: 0.875rem;">💭 Dampak Sosial:</p>
+                <p class="text-gray-600" style="font-size: 0.875rem;">Data pribadi mudah diretas, dapat disalahgunakan untuk penipuan atau pencurian identitas.</p>
+              </div>
+            </div>`,
+        2: `<div class="feedback-card p-4 rounded-lg" style="background: #feebc8; border-left: 4px solid #ed8936;">
+              <p class="text-gray-800 font-bold mb-2" style="font-size: 1.125rem;">⚡ Level 2: Kata Sandi Kuat</p>
+              <p class="text-gray-700" style="font-size: 1rem;">${config.medium_feedback || defaultConfig.medium_feedback}</p>
+              <div class="mt-4 p-3 rounded" style="background: rgba(255,255,255,0.5);">
+                <p class="text-gray-700 font-semibold" style="font-size: 0.875rem;">💭 Dampak Sosial:</p>
+                <p class="text-gray-600" style="font-size: 0.875rem;">Perlindungan yang lebih baik untuk informasi pribadi, mengurangi risiko akses tidak sah.</p>
+              </div>
+            </div>`,
+        3: `<div class="feedback-card p-4 rounded-lg" style="background: #c6f6d5; border-left: 4px solid #48bb78;">
+              <p class="text-gray-800 font-bold mb-2" style="font-size: 1.125rem;">✅ Level 3: Kata Sandi Sangat Kuat</p>
+              <p class="text-gray-700" style="font-size: 1rem;">${config.strong_feedback || defaultConfig.strong_feedback}</p>
+              <div class="mt-4 p-3 rounded" style="background: rgba(255,255,255,0.5);">
+                <p class="text-gray-700 font-semibold" style="font-size: 0.875rem;">💭 Dampak Sosial:</p>
+                <p class="text-gray-600" style="font-size: 0.875rem;">Menunjukkan tanggung jawab digital yang tinggi, melindungi diri dan orang lain dari ancaman siber.</p>
+              </div>
+              <div class="mt-4 p-3 rounded" style="background: #bee3f8;">
+                <p class="text-gray-700 font-semibold mb-2" style="font-size: 0.875rem;">🎯 Tips Tambahan:</p>
+                <ul class="text-gray-600 space-y-1" style="font-size: 0.875rem; list-style: disc; padding-left: 20px;">
+                  <li>Gunakan kata sandi unik untuk setiap akun</li>
+                  <li>Aktifkan autentikasi dua faktor</li>
+                  <li>Jangan bagikan kata sandi kepada siapa pun</li>
+                  <li>Ganti kata sandi secara berkala</li>
+                </ul>
+              </div>
+            </div>`
+      };
+
+      feedbackContent.innerHTML = feedbackTexts[level];
+    }
+
+    function evaluatePassword() {
+      const password = passwordInput.value;
+      const criteria = checkCriteria(password);
+      const strength = calculateStrength(password, criteria);
+
+      strengthBar.style.width = strength.width;
+      strengthBar.style.backgroundColor = strength.color;
+      strengthLabel.textContent = strength.text;
+      strengthLabel.style.color = strength.color;
+
+      updateFeedback(strength.level);
+    }
+
+    passwordInput.addEventListener('input', evaluatePassword);
+
+    toggleVisibility.addEventListener('click', () => {
+      isPasswordVisible = !isPasswordVisible;
+      passwordInput.type = isPasswordVisible ? 'text' : 'password';
+      toggleVisibility.textContent = isPasswordVisible ? '👁️' : '👁️‍🗨️';
+    });
+
+    async function onConfigChange(newConfig) {
+      document.getElementById('main-title').textContent = newConfig.main_title || defaultConfig.main_title;
+      document.getElementById('subtitle').textContent = newConfig.subtitle || defaultConfig.subtitle;
+      document.getElementById('instruction-text').textContent = newConfig.instruction_text || defaultConfig.instruction_text;
+
+      const appContainer = document.getElementById('app-container');
+      const primaryColor = newConfig.primary_color || defaultConfig.primary_color;
+      const secondaryColor = newConfig.secondary_color || defaultConfig.secondary_color;
+      appContainer.style.background = `linear-gradient(135deg, ${primaryColor} 0%, ${secondaryColor} 100%)`;
+
+      evaluatePassword();
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.primary_color || defaultConfig.primary_color,
+              set: (value) => {
+                config.primary_color = value;
+                window.elementSdk.setConfig({ primary_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_color || defaultConfig.secondary_color,
+              set: (value) => {
+                config.secondary_color = value;
+                window.elementSdk.setConfig({ secondary_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["main_title", config.main_title || defaultConfig.main_title],
+          ["subtitle", config.subtitle || defaultConfig.subtitle],
+          ["instruction_text", config.instruction_text || defaultConfig.instruction_text],
+          ["weak_feedback", config.weak_feedback || defaultConfig.weak_feedback],
+          ["medium_feedback", config.medium_feedback || defaultConfig.medium_feedback],
+          ["strong_feedback", config.strong_feedback || defaultConfig.strong_feedback]
+        ])
+      });
+    }
+
+    evaluatePassword();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b68d0057571a5b9',t:'MTc2NzE3Mzk5Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
